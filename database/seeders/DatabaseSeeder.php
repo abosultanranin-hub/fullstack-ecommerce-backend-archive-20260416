@@ -12,6 +12,21 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
+    protected array $productImages = [
+        'assets/img/arrivel/arrivel_1.png',
+        'assets/img/arrivel/arrivel_2.png',
+        'assets/img/arrivel/arrivel_3.png',
+        'assets/img/arrivel/arrivel_4.png',
+        'assets/img/arrivel/arrivel_5.png',
+        'assets/img/arrivel/arrivel_6.png',
+        'assets/img/product/product_list_1.png',
+        'assets/img/product/product_list_2.png',
+        'assets/img/product/product_list_3.png',
+        'assets/img/product/product_list_4.png',
+        'assets/img/product/product_list_5.png',
+        'assets/img/product/product_list_6.png',
+    ];
+
     /**
      * Seed the application's database.
      *
@@ -19,8 +34,8 @@ class DatabaseSeeder extends Seeder
      */
    public function run()
 {
-    // تجنب تكرار البيانات إذا كانت موجودة
     if (Products::count() > 0) {
+        $this->fillMissingProductImages();
         return;
     }
 
@@ -48,6 +63,22 @@ class DatabaseSeeder extends Seeder
     // إضافة البيانات المحظورة (دول ودومينات إيميل)
     $this->call(SecurityBlocksSeeder::class);
 }
-}
 
+    protected function fillMissingProductImages(): void
+    {
+        $imageCount = count($this->productImages);
+
+        Products::query()
+            ->where(function ($query) {
+                $query->whereNull('image')->orWhere('image', '');
+            })
+            ->get()
+            ->values()
+            ->each(function (Products $product, int $index) use ($imageCount) {
+                $product->update([
+                    'image' => $this->productImages[$index % $imageCount],
+                ]);
+            });
+    }
+}
 

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 use App\Models\Category;
 use App\Models\orders;
+use Illuminate\Support\Str;
 
 
 class Products extends Model
@@ -15,6 +16,10 @@ class Products extends Model
     use HasFactory;  
     //
         protected $table = 'products';
+
+    protected $appends = [
+        'image_url',
+    ];
 
      // تحديد الحقول القابلة للتعيين جماعيًا
      protected $fillable = [
@@ -48,6 +53,34 @@ public function store()
 {
     return $this->hasMany(Cart::class);
 }
+
+    public function getImageAttribute($value)
+    {
+        if (empty($value)) {
+            return null;
+        }
+
+        if (Str::startsWith($value, ['http://', 'https://'])) {
+            return $value;
+        }
+
+        $path = ltrim($value, '/');
+
+        if (Str::startsWith($path, ['assets/', 'images/', 'img/'])) {
+            return asset($path);
+        }
+
+        if (! Str::startsWith($path, 'storage/')) {
+            $path = 'storage/' . $path;
+        }
+
+        return asset($path);
+    }
+
+    public function getImageUrlAttribute()
+    {
+        return $this->image;
+    }
     // هاد اسم الجدول  اذا غيرت اسمالجدول
 }
 
