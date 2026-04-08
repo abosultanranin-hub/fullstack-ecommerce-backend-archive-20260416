@@ -35,7 +35,7 @@ class ProductsFactory extends Factory
         return [
             'name' => $this->faker->words(2, true),
             'description' => $this->faker->sentence,
-            'price' => $this->faker->randomFloat(2, 10, 100),
+            'price' => $this->faker->numberBetween(10, 100),
             'image' => $this->faker->randomElement(self::$productImages),
             'stock_quantity' => $this->faker->numberBetween(5, 100),
         ];
