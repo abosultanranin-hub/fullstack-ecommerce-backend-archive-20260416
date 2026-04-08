@@ -3,82 +3,40 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Models\Store;
 use App\Models\Admin;
-
 use App\Models\Category;
 use App\Models\Products;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    protected array $productImages = [
-        'assets/img/arrivel/arrivel_1.png',
-        'assets/img/arrivel/arrivel_2.png',
-        'assets/img/arrivel/arrivel_3.png',
-        'assets/img/arrivel/arrivel_4.png',
-        'assets/img/arrivel/arrivel_5.png',
-        'assets/img/arrivel/arrivel_6.png',
-        'assets/img/product/product_list_1.png',
-        'assets/img/product/product_list_2.png',
-        'assets/img/product/product_list_3.png',
-        'assets/img/product/product_list_4.png',
-        'assets/img/product/product_list_5.png',
-        'assets/img/product/product_list_6.png',
-    ];
-
-    /**
-     * Seed the application's database.
-     *
-     * @return void
-     */
-   public function run()
-{
-    if (Products::count() > 0) {
-        $this->fillMissingProductImages();
-        return;
-    }
-
-    // 1. إنشاء 5 مستخدمين عشوائيين
-    $users = User::factory()->count(5)->create();
-
-    // 2. إنشاء فئات عشوائية (بدون ربط بمتجر)
-    $categories = Category::factory()
-        ->count(3)
-        ->create([
-            'parent_id' => function() {
-                return Category::inRandomOrder()->first()?->id;
-            }
-        ]);
-
-    // 3. لكل فئة، أنشئ 5 منتجات عشوائية
-    $categories->each(function ($category) {
-        Products::factory()->count(5)->create([
-            'category_id' => $category->id,
-        ]);
-    });
-
-    $users = Admin::factory()->count(5)->create();
-
-    // إضافة البيانات المحظورة (دول ودومينات إيميل)
-    $this->call(SecurityBlocksSeeder::class);
-}
-
-    protected function fillMissingProductImages(): void
+    public function run()
     {
-        $imageCount = count($this->productImages);
+        if (Products::count() > 0) {
+            return;
+        }
 
-        Products::query()
-            ->where(function ($query) {
-                $query->whereNull('image')->orWhere('image', '');
-            })
-            ->get()
-            ->values()
-            ->each(function (Products $product, int $index) use ($imageCount) {
-                $product->update([
-                    'image' => $this->productImages[$index % $imageCount],
-                ]);
-            });
+        User::factory()->count(5)->create();
+
+        $menCat = Category::create(['name' => 'ملابس رجالية', 'parent_id' => null]);
+        $womenCat = Category::create(['name' => 'ملابس نسائية', 'parent_id' => null]);
+        $kidsCat = Category::create(['name' => 'ملابس أطفال', 'parent_id' => null]);
+
+        $products = [
+            ['name' => 'قميص رجالي كلاسيكي', 'description' => 'قميص رجالي أنيق مصنوع من القطن الطبيعي', 'price' => 45.99, 'category_id' => $menCat->id, 'image' => 'storage/products/men_shirt1.jpg', 'stock_quantity' => 25],
+            ['name' => 'قميص رجالي رسمي', 'description' => 'قميص رسمي مناسب للمناسبات والعمل', 'price' => 59.99, 'category_id' => $menCat->id, 'image' => 'storage/products/men_shirt2.jpg', 'stock_quantity' => 30],
+            ['name' => 'فستان نسائي أنيق', 'description' => 'فستان نسائي عصري بتصميم جذاب', 'price' => 79.99, 'category_id' => $womenCat->id, 'image' => 'storage/products/women_dress1.jpg', 'stock_quantity' => 20],
+            ['name' => 'فستان نسائي كاجوال', 'description' => 'فستان مريح للاستخدام اليومي', 'price' => 55.99, 'category_id' => $womenCat->id, 'image' => 'storage/products/women_dress2.jpg', 'stock_quantity' => 15],
+            ['name' => 'قميص أطفال ملون', 'description' => 'قميص أطفال مريح بألوان زاهية', 'price' => 29.99, 'category_id' => $kidsCat->id, 'image' => 'storage/products/kids_shirt1.jpg', 'stock_quantity' => 40],
+            ['name' => 'قميص أطفال رياضي', 'description' => 'قميص رياضي للأطفال مناسب للنشاطات', 'price' => 34.99, 'category_id' => $kidsCat->id, 'image' => 'storage/products/kids_shirt2.jpg', 'stock_quantity' => 35],
+        ];
+
+        foreach ($products as $product) {
+            Products::create($product);
+        }
+
+        Admin::factory()->count(2)->create();
+
+        $this->call(SecurityBlocksSeeder::class);
     }
 }
-
