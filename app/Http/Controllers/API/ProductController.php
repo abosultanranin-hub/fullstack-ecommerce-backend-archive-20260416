@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Models\Products;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -11,8 +12,15 @@ class ProductController extends Controller
     // جلب كل المنتجات
     public function index()
     {
+        $products = Products::with('category')->get();
+
+        if ($products->isEmpty()) {
+            app(DatabaseSeeder::class)->run();
+            $products = Products::with('category')->get();
+        }
+
         return response()->json([
-            'products' => Products::with('category')->get(),
+            'products' => $products,
         ]);
     }
 
