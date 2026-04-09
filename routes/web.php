@@ -28,7 +28,11 @@ use App\Http\Controllers\CartControllerapi;
 use App\Http\Controllers\API\AuthController;
 
 Route::get('/', function () {
-    return view('welcome');
+    return response()->json([
+        'status' => 'ok',
+        'service' => 'fullstack-ecommerce-api',
+        'frontend_url' => env('FRONTEND_URL', 'https://ranin-store.netlify.app'),
+    ]);
 });
 
 Route::get('/dashboard', function () {
