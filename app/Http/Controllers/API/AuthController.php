@@ -27,6 +27,22 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
+ protected function frontendUrl(): string
+{
+    return rtrim(env('FRONTEND_URL', 'https://ranin-store.netlify.app'), '/');
+}
+
+protected function redirectToFrontend(array $query = [])
+{
+    $url = $this->frontendUrl() . '/';
+
+    if (!empty($query)) {
+        $url .= '?' . http_build_query($query);
+    }
+
+    return redirect()->away($url);
+}
+
  public function login(Request $request)
 {
     
@@ -329,7 +345,10 @@ public function verifySecurity($token)
             // Delete verification token
             $verification->delete();
 
-            return redirect('http://localhost:5173/?token=' . $token . '&message=verified');
+            return $this->redirectToFrontend([
+                'token' => $token,
+                'message' => 'verified',
+            ]);
 
         } catch (\Exception $e) {
             Log::error('Security verification error: ' . $e->getMessage());
@@ -346,7 +365,10 @@ public function verifySecurity($token)
                 ->first();
 
             if (!$verificationToken) {
-                return redirect('http://localhost:5173/?error=invalid_token&message=' . urlencode('رابط التحقق غير صالح أو منتهي الصلاحية'));
+                return $this->redirectToFrontend([
+                    'error' => 'invalid_token',
+                    'message' => 'رابط التحقق غير صالح أو منتهي الصلاحية',
+                ]);
             }
 
             $user = $verificationToken->user;
@@ -365,11 +387,17 @@ public function verifySecurity($token)
             Log::info('Email verified successfully for user: ' . $user->id);
 
             // إعادة التوجيه مع التوكن
-            return redirect('http://localhost:5173/?token=' . $authToken . '&verified=true');
+            return $this->redirectToFrontend([
+                'token' => $authToken,
+                'verified' => 'true',
+            ]);
 
         } catch (\Exception $e) {
             Log::error('Email verification error: ' . $e->getMessage());
-            return redirect('http://localhost:5173/?error=verification_failed&message=' . urlencode('حدث خطأ أثناء التحقق من البريد'));
+            return $this->redirectToFrontend([
+                'error' => 'verification_failed',
+                'message' => 'حدث خطأ أثناء التحقق من البريد',
+            ]);
         }
     }
 
