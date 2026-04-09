@@ -8,7 +8,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 use App\Models\orders;
 
-class OrderInvoiceMail extends Mailable implements \Illuminate\Contracts\Queue\ShouldQueue implements ShouldQueue
+class OrderInvoiceMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 

@@ -8,7 +8,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 use App\Models\CartApi;
 
-class AbandonedCartMail extends Mailable implements \Illuminate\Contracts\Queue\ShouldQueue implements ShouldQueue
+class AbandonedCartMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
