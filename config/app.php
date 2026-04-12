@@ -56,6 +56,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Frontend URL
+    |--------------------------------------------------------------------------
+    |
+    | Used for links that send the user back to the React storefront after
+    | authentication, password reset, and Stripe checkout callbacks.
+    |
+    */
+
+    'frontend_url' => env('FRONTEND_URL', 'https://ranin-store.netlify.app'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

@@ -18,10 +18,22 @@ use App\Services\InvoiceService;
 
 class StripeController extends Controller
 {
+    private string $frontendUrl;
+
     public function __construct()
     {
-        // Set Stripe API key
-        Stripe::setApiKey(config('services.stripe.secret'));
+        $this->frontendUrl = rtrim((string) config('app.frontend_url'), '/');
+
+        // Set Stripe API key only when the backend is actually configured.
+        $stripeSecret = config('services.stripe.secret');
+        if (filled($stripeSecret)) {
+            Stripe::setApiKey($stripeSecret);
+        }
+    }
+
+    private function stripeIsConfigured(): bool
+    {
+        return filled(config('services.stripe.secret'));
     }
 
     /**
@@ -32,6 +44,14 @@ class StripeController extends Controller
         $user = Auth::user();
         if (!$user) {
             return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        if (! $this->stripeIsConfigured()) {
+            Log::error('Stripe checkout blocked because STRIPE_SECRET is missing.');
+
+            return response()->json([
+                'error' => 'خدمة الدفع غير مهيأة على الخادم. أضف STRIPE_SECRET في إعدادات Render ثم أعد النشر.',
+            ], 500);
         }
 
         // Get cart items for user
@@ -66,8 +86,8 @@ class StripeController extends Controller
             'payment_method_types' => ['card'],
             'line_items' => $lineItems,
             'mode' => 'payment',
-            'success_url' => 'http://localhost:5173/payment/callback?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url' => 'http://localhost:5173/cart',
+            'success_url' => $this->frontendUrl . '/payment/callback?session_id={CHECKOUT_SESSION_ID}',
+            'cancel_url' => $this->frontendUrl . '/cart',
             'metadata' => [
                 'user_id' => (string) $user->id,
             ],
@@ -84,6 +104,12 @@ class StripeController extends Controller
      */
     public function success(Request $request)
     {
+        if (! $this->stripeIsConfigured()) {
+            return response()->json([
+                'error' => 'خدمة الدفع غير مهيأة على الخادم. أضف STRIPE_SECRET في إعدادات Render ثم أعد النشر.',
+            ], 500);
+        }
+
         $sessionId = $request->query('session_id');
         if (!$sessionId) {
             return response()->json(['error' => 'Session ID missing'], 400);

@@ -53,8 +53,13 @@ $cart_items = \App\Models\Carts::with('products')->where('cookie_id', $cookieId)
                 'quantity'     => $item->quantity,
             ]);
         }
+        $stripeSecret = config('services.stripe.secret');
+        if (blank($stripeSecret)) {
+            return back()->with('error', 'خدمة الدفع غير مهيأة على الخادم. أضف STRIPE_SECRET ثم أعد النشر.');
+        }
+
         // Initialize Stripe
-        \Stripe\Stripe::setApiKey(env('STRIPE_SECRET'));
+        \Stripe\Stripe::setApiKey($stripeSecret);
 
         $lineItems = [];
         foreach ($cart_items as $item) {
@@ -93,4 +98,3 @@ $cart_items = \App\Models\Carts::with('products')->where('cookie_id', $cookieId)
         }
     }
 }
-
