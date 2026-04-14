@@ -32,7 +32,6 @@ CMD bash -c "\
   rm -f /var/www/html/bootstrap/cache/services.php && \
   env | grep -E '^(APP_|DB_|SESSION_|SANCTUM_|FRONTEND_|DATABASE_|MAIL_|CACHE_|QUEUE_|LOG_|STRIPE_|PAYPAL_)' > /var/www/html/.env && \
   echo '' >> /var/www/html/.env && \
-  cat /var/www/html/.env && \
   chmod -R 777 /var/www/html/storage && \
   php artisan config:clear 2>&1 || true && \
   php artisan migrate --force 2>&1 || true && \
