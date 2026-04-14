@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Headers;
 
 class InvoiceMail extends Mailable
 {
@@ -31,6 +32,18 @@ class InvoiceMail extends Mailable
         return new Envelope(
             subject: 'فاتورة رقم ' . $this->invoice->invoice_number,
             from: env('MAIL_FROM_ADDRESS', 'noreply@ecommerce.com'),
+        );
+    }
+
+    /**
+     * Attach invoice metadata so listeners can safely track send status.
+     */
+    public function headers(): Headers
+    {
+        return new Headers(
+            text: [
+                'X-Invoice-Id' => (string) $this->invoice->id,
+            ],
         );
     }
 

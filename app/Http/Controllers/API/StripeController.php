@@ -176,7 +176,7 @@ class StripeController extends Controller
                 Log::warning('Invoice creation completed with warnings for order: ' . $order->id);
             }
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Failed to create invoice for order: ' . $order->id . ' - ' . $e->getMessage());
             // Log error but don't fail the payment request
         }

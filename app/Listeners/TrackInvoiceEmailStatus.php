@@ -3,7 +3,6 @@
 namespace App\Listeners;
 
 use App\Models\Invoice;
-use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Support\Facades\Log;
 
@@ -15,30 +14,36 @@ class TrackInvoiceEmailStatus
     public function handle(MessageSent $event): void
     {
         try {
-            // محاولة الحصول على معلومات الفاتورة من البريد
             $headers = $event->message->getHeaders();
-            
-            // ابحث عن معرف الفاتورة في Headers
-            $customHeaders = $headers->getAll();
-            
-            foreach ($customHeaders as $header) {
-                if (strpos($header->getName(), 'X-Invoice') !== false) {
-                    $invoiceId = $header->getBody();
-                    
-                    // تحديث حالة الفاتورة
-                    $invoice = Invoice::find($invoiceId);
-                    if ($invoice) {
-                        $invoice->update([
-                            'status' => 'sent',
-                            'sent_at' => now(),
-                        ]);
-                        
-                        Log::info('📧 تم تحديث حالة الفاتورة إلى sent: ' . $invoice->invoice_number);
-                    }
-                }
+
+            if (! method_exists($headers, 'get')) {
+                return;
             }
-        } catch (\Exception $e) {
-            Log::error('خطأ في تتبع حالة البريد: ' . $e->getMessage());
+
+            $invoiceHeader = $headers->get('X-Invoice-Id');
+            if (! $invoiceHeader) {
+                return;
+            }
+
+            $invoiceId = method_exists($invoiceHeader, 'getBodyAsString')
+                ? $invoiceHeader->getBodyAsString()
+                : null;
+
+            if (! is_numeric($invoiceId)) {
+                return;
+            }
+
+            $invoice = Invoice::find((int) $invoiceId);
+            if ($invoice) {
+                $invoice->update([
+                    'status' => 'sent',
+                    'sent_at' => now(),
+                ]);
+
+                Log::info('Invoice email marked as sent: ' . $invoice->invoice_number);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Invoice email tracking skipped: ' . $e->getMessage());
         }
     }
 }
